@@ -9411,7 +9411,13 @@ DNS-over-HTTPS with IP:
             }
         }
         if (!$useProxy) {
-            return array_values(array_unique(array_merge($existing, $dnsUrls)));
+            // Explicit nameservers in the template (e.g. public DoH) must stay as-is.
+            // Only fall back to AdGuard URLs when the template left nameserver empty.
+            if ($existing !== []) {
+                return array_values(array_unique($existing));
+            }
+
+            return array_values(array_unique($dnsUrls));
         }
 
         $proxied = [];
